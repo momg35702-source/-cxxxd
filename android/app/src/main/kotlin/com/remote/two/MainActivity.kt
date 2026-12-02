@@ -9,6 +9,7 @@ import androidx.annotation.NonNull
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.EventChannel
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.remote.two/native"
@@ -17,16 +18,37 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.remote.two/frames")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    MainService.frameSink = events
+                }
+                override fun onCancel(arguments: Any?) {
+                    MainService.frameSink = null
+                }
+            })
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "requestScreenCapture" -> requestCapture(result)
                     "accessibilityEnabled" -> result.success(RemoteInputService.isEnabled(this))
+                    "authorizeInputSession" -> {
+                        val sessionId = call.argument<String>("sessionId") ?: ""
+                        val expiresAt = call.argument<Number>("expiresAtMs")?.toLong() ?: 0L
+                        result.success(RemoteInputService.authorizeSession(sessionId, expiresAt))
+                    }
+                    "revokeInputSession" -> {
+                        RemoteInputService.revokeSession(call.argument<String>("sessionId"))
+                        result.success(true)
+                    }
                     "performRemoteAction" -> {
                         val action = call.argument<String>("action") ?: ""
-                        val x = call.argument<Double>("x")?.toFloat()
-                        val y = call.argument<Double>("y")?.toFloat()
-                        result.success(RemoteInputService.perform(action, x, y))
+                        val args = call.arguments as? Map<String, Any?> ?: emptyMap()
+                        result.success(RemoteInputService.perform(action, args))
+                    }
+                    "openAccessibilitySettings" -> {
+                        startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        result.success(true)
                     }
                     "readClipboard" -> result.success(ClipboardBridge.read(this))
                     "writeClipboard" -> {
@@ -35,7 +57,7 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     }
                     "stopScreenCapture" -> {
-                        stopService(Intent(this, ScreenCaptureService::class.java))
+                        stopService(Intent(this, MainService::class.java))
                         result.success(true)
                     }
                     else -> result.notImplemented()
@@ -61,9 +83,9 @@ class MainActivity : FlutterActivity() {
             callback.success(false)
             return
         }
-        val intent = Intent(this, ScreenCaptureService::class.java).apply {
-            putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
-            putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
+        val intent = Intent(this, MainService::class.java).apply {
+            putExtra(MainService.EXTRA_RESULT_CODE, resultCode)
+            putExtra(MainService.EXTRA_RESULT_DATA, data)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
         callback.success(true)

@@ -1,3 +1,5 @@
+// Flutter's material library is still the stable cross-version UI API.
+// ignore_for_file: deprecated_member_use
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';

@@ -1,24 +1,41 @@
 {
   "project": "Remote Two",
-  "applicationId": "com.remote.two",
-  "minAndroidApi": 26,
-  "maxAndroid": "16",
-  "included": [
-    "Firebase device registration foundation",
-    "MediaProjection consent + foreground notification service",
-    "Accessibility gesture/global-action service",
-    "Clipboard bridge",
-    "Flutter native method channel",
-    "incoming request notification helper"
+  "version": "0.1.0+6",
+  "package": "com.remote.two",
+  "minSdk": 26,
+  "targetSdk": 35,
+  "implemented_in_source": [
+    "Consent-gated MediaProjection foreground service with VirtualDisplay and ImageReader",
+    "MediaProjection stop callback registered before VirtualDisplay creation",
+    "RGBA image frame conversion to JPEG and local Flutter EventChannel delivery",
+    "Capture resolution bounding, frame-rate throttling, display-size change handling and resource cleanup",
+    "Correct MainActivity launcher declaration for the native projection consent bridge",
+    "Firebase anonymous device registration and presence foundation",
+    "Firebase session request creation, host inbox, explicit approve/deny, expiry checks, SDP storage and ICE candidate storage helpers",
+    "Expanded RemoteInputService: session-gated taps, long-press/right-click, swipe/drag, scroll, navigation, focused text insertion/editing, selection, backspace/delete and mouse-event adapter"
   ],
-  "not_complete": [
-    "WebRTC video track publication",
-    "WebRTC audio tracks",
-    "authenticated signaling and device-to-device connection",
-    "keyboard event transport",
-    "coordinate-calibrated input protocol",
-    "end-to-end session approval and revocation",
-    "real-device validation"
+  "not_implemented_or_not_verified": [
+    "WebRTC PeerConnection creation and negotiation wired to the signaling helpers",
+    "Remote video track transmission from MediaProjection to another device",
+    "Two-way audio transport",
+    "Clipboard synchronization protocol",
+    "Server-side trusted identity/device enrollment beyond Firebase anonymous auth",
+    "TURN server credentials and deployment",
+    "Flutter analyze, Android compilation and physical-device testing",
+    "Remote input DataChannel/network message routing; native input actions currently require a local Flutter method-channel caller",
+    "Arbitrary hardware key injection and full keyboard-layout translation (not exposed by standard Android AccessibilityService APIs)"
   ],
-  "build_verified": false
+  "verification": {
+    "zip_integrity": "pending",
+    "flutter_analyze": "not_run_flutter_sdk_unavailable",
+    "android_build": "not_run_flutter_sdk_unavailable",
+    "device_test": "not_run"
+  },
+  "notes": [
+    "MainService is a Remote Two implementation; RustDesk FFI and Rust engine dependencies are not included.",
+    "Local EventChannel preview is not remote network video transmission.",
+    "Firebase signaling helpers are control-plane only; they do not themselves transmit media.",
+    "Install and test only with the host user present and approving each session.",
+    "RemoteInputService does not contain RustDesk protobuf/FFI dependencies; callers must supply the active sessionId on every action."
+  ]
 }

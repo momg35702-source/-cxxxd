@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:uuid/uuid.dart';
@@ -20,6 +19,7 @@ class DeviceRegistry {
     final info = await DeviceInfoPlugin().androidInfo;
     final deviceId = const Uuid().v4();
     final ref = _db.ref('users/$uid/devices/$deviceId');
+    await ref.child('presence').onDisconnect().set('offline');
     await ref.set({
       'deviceId': deviceId,
       'label': '${info.manufacturer} ${info.model}',
@@ -28,7 +28,6 @@ class DeviceRegistry {
       'createdAt': ServerValue.timestamp,
       'presence': 'online',
     });
-    await ref.child('presence').onDisconnect().set('offline');
     return deviceId;
   }
 }
