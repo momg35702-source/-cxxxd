@@ -1,0 +1,24 @@
+{
+  "project": "Remote Two",
+  "applicationId": "com.remote.two",
+  "minAndroidApi": 26,
+  "maxAndroid": "16",
+  "included": [
+    "Firebase device registration foundation",
+    "MediaProjection consent + foreground notification service",
+    "Accessibility gesture/global-action service",
+    "Clipboard bridge",
+    "Flutter native method channel",
+    "incoming request notification helper"
+  ],
+  "not_complete": [
+    "WebRTC video track publication",
+    "WebRTC audio tracks",
+    "authenticated signaling and device-to-device connection",
+    "keyboard event transport",
+    "coordinate-calibrated input protocol",
+    "end-to-end session approval and revocation",
+    "real-device validation"
+  ],
+  "build_verified": false
+}
